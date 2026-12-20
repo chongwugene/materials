@@ -31,7 +31,7 @@ function render(){
  ${!lines.length?`<div class="empty">${icon('receipt-text')}<h2>No purchases yet</h2><p>Scan a receipt, upload a photo or PDF,<br> paste an order, or enter items manually.</p></div>`:
  tab?job.buys.map((b,i)=>`<button class="row" data-act="edit-${i}"><span>${esc(b.store||'Manual purchase')}<sub>${esc(b.ref||b.parts[0].name)} · ${b.parts.length} lines</sub></span>${money(totals([b]).total)}${icon('chevron-right')}</button>`).join(''):
  lines.map(r=>`<div class="row"><span>${esc(r.name)}<sub>${esc(r.detail)}</sub><sub>${r.quantity/1000} ${esc(r.unit)} × ${money(num(r.price))}</sub></span>${money(r.cost)}</div>`).join('')+'<p class="center">Edit individual items under Purchases.</p>'}</div>
- <footer>${icon('smartphone')} Saved in this browser · ${btn('jobs','Transfer jobs','','link')}</footer></section>`
+ <footer>${icon('smartphone')} ${blocked?'Unsaved':'Saved in this browser'} · ${btn('jobs','Transfer jobs','','link')}</footer></section>`
  icons()
 }
 function modal(title,body,actions='',save){

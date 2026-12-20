@@ -30,8 +30,8 @@ export async function scan(file,progress,signal) {
     let page=1
     const pdf=/\.pdf$/i.test(file.name)||file.type==='application/pdf'
     if(pdf){
-      const lib=await import('pdfjs-dist/build/pdf.mjs')
-      lib.GlobalWorkerOptions.workerSrc=(await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default
+      const lib=await import('pdfjs-dist/legacy/build/pdf.mjs')
+      lib.GlobalWorkerOptions.workerSrc=(await import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url')).default
       doc=await lib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise
     }
     worker=await createWorker('eng',1,{workerPath:new URL(workerPath,location.href).href,corePath:new URL(corePath,location.href).href,langPath:new URL('./ocr',location.href).href,workerBlobURL:false,logger:m=>{
