@@ -38,3 +38,11 @@ test('multi-page PDF',async()=>{
  assert.ok(raw.startsWith('%PDF'))
  assert.ok(raw.match(/\/Type \/Page\b/g).length>3)
 })
+test('separate price, quantity and extended total columns',()=>{
+ for(const qty of ['2ea','2 ea','2']){
+  const b=parse('Electrical box '+qty+' $5.58 $11.16\nMaterials $11.16\nSales tax $0.90\nTotal cost $12.06')
+  assert.equal(issue(b),'')
+  assert.equal(totals([b]).total,1206)
+ }
+ assert.ok(issue(parse('Box 2 ea $4.00 $9.00\nTax 0.00')))
+})

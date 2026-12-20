@@ -1,4 +1,4 @@
-import {purchase,part} from './model.js'
+import {purchase,part,amount,num} from './model.js'
 export function parse(raw){
  const b=purchase()
  b.parts=[];b.tax=''
@@ -12,7 +12,13 @@ export function parse(raw){
   if((a=s.match(/\btax:?\s*\$?(-?[\d,]+\.\d\d)/i))){b.tax=a[1];ended=true;continue}
   if((a=s.match(/\btotal(?: cost)?:?\s*\$?(-?[\d,]+\.\d\d)/i))){b.expected=a[1];ended=true;continue}
   if(ended||/\b(visa|cash|amex|mastercard|payment|debit|credit|auth|change|tracking|savings|discount|balance|amount|unit price|shipping|tax|invoice)\b/i.test(s))continue
-  if((a=s.match(/item\s*#:?\s*(\S+).*model\s*#:?\s*(\S+)/i))){
+  if((a=s.match(/^(.+?)\s+(-?\d+(?:\.\d+)?)\s*(ea|ft|in|pcs?|each|box|pk|pack|roll|lb|set|yd|m|units?)?\s+\$?(-?[\d,]+\.\d\d)\s+\$?(-?[\d,]+\.\d\d)$/i))){
+   const code=a[1].match(/^(\d{5,16})\s+(.+)$/)
+   const row=part(code?.[2]||a[1],a[4],code?.[1],a[2])
+   row.unit=a[3]||'ea'
+   if(amount(row)!==num(a[5]))row.price=''
+   b.parts.push(row)
+  }else if((a=s.match(/item\s*#:?\s*(\S+).*model\s*#:?\s*(\S+)/i))){
    const q=(l(-2)+' '+l(-1)).match(/(.+?)\s+qty:?\s*(\d+)/i)
    b.parts.push(part(q?.[1]||l(-2),l(1).match(/unit price:?\s*\$?([\d,.]+)/i)?.[1],a[1],q?.[2],a[2]))
   }else if((a=s.match(/\bsku\s*#?:?\s*(\S+)/i))){
